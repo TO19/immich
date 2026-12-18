@@ -67,7 +67,7 @@ void main() {
         callbacks.onSuccess?.call(id, id);
       }
       for (final id in failed) {
-        callbacks.onError?.call(id, 'boom');
+        callbacks.onError?.call(id, '$id.jpg', 'boom');
       }
     });
   }

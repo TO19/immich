@@ -247,7 +247,7 @@ class RemoteAlbumNotifier extends Notifier<RemoteAlbumState> {
             pendingNotifier.updateProgress(localAssetId, progress);
           },
           onSuccess: (localAssetId, _) => pendingNotifier.remove(localAssetId),
-          onError: (localAssetId, _) => pendingNotifier.markFailed(localAssetId),
+          onError: (localAssetId, _, _) => pendingNotifier.markFailed(localAssetId),
         ),
       );
       if (added > 0) {

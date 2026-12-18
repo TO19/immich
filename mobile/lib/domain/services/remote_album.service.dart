@@ -232,9 +232,9 @@ class RemoteAlbumService {
         'iCloud progress callback failed for $localId',
         () => userCallbacks.onICloudProgress?.call(localId, progress),
       ),
-      onError: (localId, errorMessage) => _runUploadCallback(
+      onError: (localId, filename, errorMessage) => _runUploadCallback(
         'Upload error callback failed for $localId',
-        () => userCallbacks.onError?.call(localId, errorMessage),
+        () => userCallbacks.onError?.call(localId, filename, errorMessage),
       ),
       onSuccess: (localId, remoteId) {
         _runUploadCallback(

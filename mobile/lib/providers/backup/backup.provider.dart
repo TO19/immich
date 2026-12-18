@@ -227,7 +227,7 @@ class BackupNotifier extends StateNotifier<BackupState> {
     });
   }
 
-  void _handleForegroundBackupError(String localAssetId, String errorMessage) {
+  void _handleForegroundBackupError(String localAssetId, String filename, String errorMessage) {
     final currentItem = state.uploadItems[localAssetId];
     if (currentItem != null) {
       state = state.copyWith(
@@ -242,7 +242,7 @@ class BackupNotifier extends StateNotifier<BackupState> {
           ...state.uploadItems,
           localAssetId: UploadStatus(
             taskId: localAssetId,
-            filename: 'Unknown',
+            filename: filename.trim().isEmpty ? localAssetId : filename,
             progress: 0,
             fileSize: 0,
             networkSpeedAsString: '',

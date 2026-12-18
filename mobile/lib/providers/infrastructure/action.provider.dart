@@ -215,7 +215,7 @@ class ActionNotifier extends Notifier<void> {
               );
             }
           },
-          onError: (localAssetId, errorMessage) {
+          onError: (localAssetId, _, _) {
             failedAssetIds.add(localAssetId);
             progressNotifier.setError(localAssetId);
           },

@@ -51,6 +51,23 @@ void main() {
     return onSuccess!;
   }
 
+  test('early failures keep the filename or fall back to the local ID', () async {
+    mockCounts(total: 2, remainder: 2);
+    when(() => foregroundUploadService.uploadCandidates(any(), any(), callbacks: any(named: 'callbacks'))).thenAnswer((
+      invocation,
+    ) async {
+      final callbacks = invocation.namedArguments[#callbacks] as UploadCallbacks;
+      callbacks.onError!('123', 'photo.jpg', 'Missing file');
+      callbacks.onError!('456', '', 'Missing file');
+    });
+
+    await notifier.startForegroundBackup('user-1');
+
+    expect(notifier.state.errorCount, 2);
+    expect(notifier.state.uploadItems['123']!.filename, 'photo.jpg');
+    expect(notifier.state.uploadItems['456']!.filename, '456');
+  });
+
   group('foreground backup counts', () {
     test('successes move one asset from remainder to backup', () async {
       mockCounts(total: 25, remainder: 25);

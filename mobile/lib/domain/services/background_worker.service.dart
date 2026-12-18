@@ -316,7 +316,7 @@ class BackgroundWorkerBgService extends BackgroundWorkerFlutterApi {
               albumSync = _syncLinkedAlbums(currentUser.id).whenComplete(() => albumSync = null);
             }
           },
-          onError: (_, _) => failed += 1,
+          onError: (_, _, _) => failed += 1,
         ),
         useSequentialUpload: true,
       );

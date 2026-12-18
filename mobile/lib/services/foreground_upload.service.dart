@@ -29,7 +29,7 @@ import 'package:photo_manager/photo_manager.dart' show PMProgressHandler;
 class UploadCallbacks {
   final void Function(String id, String filename, int bytes, int totalBytes)? onProgress;
   final void Function(String localId, String remoteId)? onSuccess;
-  final void Function(String id, String errorMessage)? onError;
+  final void Function(String id, String filename, String errorMessage)? onError;
   final void Function(String id, double progress)? onICloudProgress;
 
   const UploadCallbacks({this.onProgress, this.onSuccess, this.onError, this.onICloudProgress});
@@ -252,6 +252,9 @@ class ForegroundUploadService {
         : t.asset_not_found_on_device_ios;
     File? file;
     File? livePhotoFile;
+    var originalFileName = asset.name;
+
+    void reportError(String message) => callbacks.onError?.call(asset.id, originalFileName, message);
 
     try {
       final remoteId = (await _assetService.getLocalAsset(asset.id))?.remoteId;
@@ -262,7 +265,7 @@ class ForegroundUploadService {
 
       final entity = await _storageRepository.getAssetEntityForAsset(asset);
       if (entity == null) {
-        callbacks.onError?.call(asset.localId!, assetNotFoundOnDevice);
+        reportError(assetNotFoundOnDevice);
         return;
       }
 
@@ -296,7 +299,7 @@ class ForegroundUploadService {
         file = await _storageRepository.getFileForAsset(asset.id);
         if (file == null) {
           _logger.warning("Failed to get file ${asset.id} - ${asset.name}");
-          callbacks.onError?.call(asset.localId!, assetNotFoundOnDevice);
+          reportError(assetNotFoundOnDevice);
           return;
         }
 
@@ -305,24 +308,24 @@ class ForegroundUploadService {
           livePhotoFile = await _storageRepository.getMotionFileForAsset(asset);
           if (livePhotoFile == null) {
             _logger.warning("Failed to obtain motion part of the livePhoto - ${asset.name}");
-            callbacks.onError?.call(asset.localId!, assetNotFoundOnDevice);
+            reportError(assetNotFoundOnDevice);
           }
         }
       }
 
       if (file == null) {
         _logger.warning("Failed to obtain file from iCloud for asset ${asset.id} - ${asset.name}");
-        callbacks.onError?.call(asset.localId!, t.asset_not_found_on_icloud);
+        reportError(t.asset_not_found_on_icloud);
         return;
       }
 
       final fileName = await _assetMediaRepository.getOriginalFilename(asset.id) ?? asset.name;
       // Some apps (e.g. DJI/Fusion) return names without an extension; fall back to the asset name for those.
       final extension = p.extension(file.path).isNotEmpty ? p.extension(file.path) : p.extension(asset.name);
-      final originalFileName = p.setExtension(fileName, extension);
+      originalFileName = p.setExtension(fileName, extension);
       if (await _backupRepository.markIfUnsupported(asset.id, extension)) {
         _logger.info("Skipping ${asset.id}, the server does not accept $originalFileName");
-        callbacks.onError?.call(asset.localId!, t.unsupported_file_type(file: originalFileName, type: extension));
+        reportError(t.unsupported_file_type(file: originalFileName, type: extension));
         return;
       }
 
@@ -399,7 +402,7 @@ class ForegroundUploadService {
           result.error ?? result.errorMessage,
         );
 
-        callbacks.onError?.call(asset.localId!, result.errorMessage!);
+        reportError(result.errorMessage!);
 
         if (result.errorMessage == "Quota has been exceeded!") {
           shouldAbortUpload = true;
@@ -407,7 +410,7 @@ class ForegroundUploadService {
       }
     } catch (error, stackTrace) {
       _logger.severe(() => "Error backup asset: $error", stackTrace);
-      callbacks.onError?.call(asset.localId!, error.toString());
+      reportError(error.toString());
     } finally {
       if (Platform.isIOS) {
         try {

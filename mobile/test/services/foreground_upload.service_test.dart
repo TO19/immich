@@ -108,6 +108,20 @@ void main() {
   }
 
   group('uploadSingleAsset', () {
+    test('reports the queued filename when the device asset is missing', () async {
+      final asset = LocalAssetStub.image1;
+      when(() => mockStorageRepository.getAssetEntityForAsset(asset)).thenAnswer((_) async => null);
+      final failures = <(String, String)>[];
+
+      await sut.uploadSingleAsset(
+        asset,
+        null,
+        callbacks: UploadCallbacks(onError: (id, filename, _) => failures.add((id, filename))),
+      );
+
+      expect(failures, [(asset.id, asset.name)]);
+    });
+
     test('should upload the motion part hidden and keep the still image visible', () async {
       final asset = LocalAssetStub.image1;
       final mockEntity = MockAssetEntity();
@@ -269,7 +283,7 @@ void main() {
       final accepted = LocalAssetStub.image2;
       final mockEntity = MockAssetEntity();
       final errors = <String>[];
-      final callbacks = UploadCallbacks(onError: (id, _) => errors.add(id));
+      final callbacks = UploadCallbacks(onError: (id, _, _) => errors.add(id));
 
       when(() => mockEntity.isLivePhoto).thenReturn(false);
       when(() => mockStorageRepository.clearCache()).thenAnswer((_) async {});

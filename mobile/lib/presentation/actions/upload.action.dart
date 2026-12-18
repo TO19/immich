@@ -88,7 +88,7 @@ Future<void> uploadAssets(BuildContext context, WidgetRef ref, List<LocalAsset> 
           uploaded.add(id);
           progress.remove(id);
         },
-        onError: (id, _) {
+        onError: (id, _, _) {
           failed.add(id);
           progress.setError(id);
         },
