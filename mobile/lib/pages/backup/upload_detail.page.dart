@@ -588,22 +588,30 @@ class FileDetailDialog extends ConsumerWidget {
                         ),
                         child: asset != null
                             ? Thumbnail.fromAsset(asset: asset, size: const Size(128, 128), fit: BoxFit.cover)
-                            : null,
+                            : Icon(Icons.image_not_supported_outlined, size: 48, color: context.colorScheme.outline),
                       ),
                     ),
                   ),
                   const SizedBox(height: 24),
-                  if (asset != null)
-                    _buildInfoSection(context, [
-                      _buildInfoRow(context, context.t.filename, path.basename(uploadStatus.filename)),
-                      _buildInfoRow(context, context.t.local_id, asset.id),
+                  _buildInfoSection(context, [
+                    _buildInfoRow(context, context.t.filename, path.basename(uploadStatus.filename)),
+                    _buildInfoRow(context, context.t.local_id, uploadStatus.taskId),
+                    if (uploadStatus.isFailed == true)
+                      _buildInfoRow(
+                        context,
+                        context.t.error,
+                        uploadStatus.error ?? context.t.errors.unable_to_upload_file,
+                      ),
+                    if (uploadStatus.fileSize > 0)
                       _buildInfoRow(context, context.t.file_size, formatHumanReadableBytes(uploadStatus.fileSize, 2)),
+                    if (asset != null) ...[
                       if (asset.width != null) _buildInfoRow(context, context.t.width, "${asset.width}px"),
                       if (asset.height != null) _buildInfoRow(context, context.t.height, "${asset.height}px"),
                       _buildInfoRow(context, context.t.created_at, asset.createdAt.toString()),
                       _buildInfoRow(context, context.t.updated_at, asset.updatedAt.toString()),
                       if (asset.checksum != null) _buildInfoRow(context, context.t.checksum, asset.checksum!),
-                    ]),
+                    ],
+                  ]),
                 ],
               ),
             );
@@ -651,9 +659,7 @@ class FileDetailDialog extends ConsumerWidget {
               ),
             ),
           ),
-          Expanded(
-            child: Text(value, style: context.textTheme.labelMedium, maxLines: 3, overflow: TextOverflow.ellipsis),
-          ),
+          Expanded(child: Text(value, style: context.textTheme.labelMedium)),
         ],
       ),
     );
