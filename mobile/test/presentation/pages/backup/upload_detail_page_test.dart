@@ -25,7 +25,9 @@ void main() {
       final assets = MockLocalAssetRepository();
       when(() => db.localAssetRepository).thenReturn(assets);
       when(() => assets.getById(status.taskId)).thenAnswer((_) async {
-        if (throws) throw StateError('Lookup failed');
+        if (throws) {
+          throw StateError('Lookup failed');
+        }
         return null;
       });
 
